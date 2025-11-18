@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edirear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            background-color: #000;
+        }
+
+        /* Notification Styles */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            max-width: 350px;
+        }
+
+        .notification {
+            background-color: #000;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .notification.hiding {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        .notification-icon {
+            font-size: 20px;
+            color: #4CAF50;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .notification-message {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .notification-close:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Login Screen Styles */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        }
+
+        .login-logo {
+            font-weight: bold;
+            font-size: 36px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .login-logo-icon {
+            color: #4CAF50;
+            font-size: 40px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .login-subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 40px;
+            max-width: 500px;
+            line-height: 1.5;
+        }
+
+        .google-signin-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background-color: #fff;
+            color: #333;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .google-signin-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .google-signin-btn i {
+            font-size: 20px;
+            color: #4285F4;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            max-width: 300px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-name {
+            font-weight: 500;
+            flex: 1;
+            text-align: left;
+        }
+
+        .sign-out-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+
+        .sign-out-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Content Setup Screen */
+        .content-setup-screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        }
+
+        .content-setup-container {
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .content-setup-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .content-setup-subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .content-input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .content-input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 8px 0 0 8px;
+            border: 1px solid #333;
+            background-color: #000;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .content-add-btn {
+            padding: 12px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .content-add-btn:hover {
+            background-color: #45a049;
+        }
+
+        .content-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .content-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .remove-tag {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-tag:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .content-setup-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .setup-skip-btn, .setup-done-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .setup-done-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .setup-done-btn:hover {
+            background-color: #45a049;
+        }
+
+        .setup-skip-btn {
+            background-color: #555;
+            color: white;
+        }
+
+        .setup-skip-btn:hover {
+            background-color: #666;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            color: #4CAF50;
+            font-size: 24px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .google-signin-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
+            color: #333;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .google-signin-header:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .google-signin-header i {
+            font-size: 16px;
+            color: #4285F4;
+        }
+
+        .menu-icon, .search-icon, .upload-icon, .preferences-icon {
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+
+        .menu-icon:hover, .search-icon:hover, .upload-icon:hover, .preferences-icon:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Video Feed Styles - FIXED THUMBNAIL ISSUE */
+        .video-feed {
+            margin-top: 70px;
+            margin-bottom: 70px;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .video-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .video-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .video-thumbnail-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        .video-thumbnail {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* FIX: Changed to cover to properly fill the container without distortion */
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .video-item:hover .video-thumbnail {
+            transform: scale(1.05);
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 2;
+        }
+
+        .video-info {
+            padding: 12px;
+        }
+
+        .video-title {
+            font-size: 16px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-channel {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .video-metadata {
+            display: flex;
+            font-size: 13px;
+            opacity: 0.7;
+            gap: 10px;
+        }
+
+        /* Load More Button Styles */
+        .load-more-container {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .load-more-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .load-more-btn:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .load-more-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Video Modal Styles */
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: #000;
+            margin: 20px auto;
+            padding: 20px;
+            width: 100%;
+            max-width: 900px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+
+        .close-modal:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            margin-bottom: 15px;
+        }
+
+        #adContainer, #videoPlayer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-info-modal {
+            margin-bottom: 15px;
+        }
+
+        .video-info-modal h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .video-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        #bannerAd {
+            width: 100%;
+            height: 250px;
+            background-color: #222;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 14px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .suggestions h4 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .suggested-videos-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .suggested-video {
+            background-color: #111;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .suggested-video:hover {
+            background-color: #1a1a1a;
+        }
+
+        .suggested-thumbnail-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        .suggested-thumbnail {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .suggested-video:hover .suggested-thumbnail {
+            transform: scale(1.05);
+        }
+
+        .suggested-info {
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .suggested-title {
+            font-size: 14px;
+            margin-bottom: 5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .suggested-channel {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Upload Modal Styles */
+        .upload-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .upload-content {
+            background-color: #1a1a1a;
+            margin: 50px auto;
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .upload-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background-color: #000;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .upload-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .upload-btn, .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .upload-btn:hover {
+            background-color: #45a049;
+        }
+
+        .cancel-btn {
+            background-color: #555;
+            color: white;
+        }
+
+        .cancel-btn:hover {
+            background-color: #666;
+        }
+
+        .thumbnail-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            background-color: #000;
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item.active {
+            color: #4CAF50;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+        }
+
+        /* Preferences Button */
+        .preferences-button {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            z-index: 99;
+            transition: all 0.3s ease;
+        }
+
+        .preferences-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .preferences-button i {
+            font-size: 24px;
+            color: white;
+        }
+
+        /* Preferences Modal */
+        .preferences-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .preferences-content {
+            background-color: #1a1a1a;
+            margin: 50px auto;
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .preferences-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .preferences-subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .preferences-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .preferences-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .preferences-save-btn, .preferences-cancel-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .preferences-save-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .preferences-save-btn:hover {
+            background-color: #45a049;
+        }
+
+        .preferences-cancel-btn {
+            background-color: #555;
+            color: white;
+        }
+
+        .preferences-cancel-btn:hover {
+            background-color: #666;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            flex-direction: column;
+            gap: 15px;
+            grid-column: 1 / -1;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #fff;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            color: #ff5555;
+            grid-column: 1 / -1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .video-feed {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                padding: 10px;
+                gap: 15px;
+            }
+            
+            .app-container {
+                width: 100%;
+            }
+            
+            .header {
+                padding: 12px 15px;
+            }
+            
+            .logo {
+                font-size: 18px;
+            }
+            
+            .modal-content {
+                margin: 0;
+                padding: 10px;
+                border-radius: 0;
+            }
+            
+            .suggested-videos-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .upload-content {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .content-setup-container {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .preferences-content {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .google-signin-header span {
+                display: none;
+            }
+            
+            .google-signin-header {
+                padding: 8px;
+            }
+            
+            .preferences-button {
+                bottom: 70px;
+                right: 15px;
+                width: 50px;
+                height: 50px;
+            }
+            
+            .preferences-button i {
+                font-size: 20px;
+            }
+            
+            .notification-container {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .video-feed {
+                grid-template-columns: 1fr;
+                padding: 8px;
+                gap: 12px;
+            }
+            
+            .video-item {
+                margin-bottom: 0;
+            }
+            
+            .bottom-nav {
+                padding: 8px 0;
+            }
+            
+            .nav-item span {
+                font-size: 10px;
+            }
+            
+            .login-title {
+                font-size: 24px;
+            }
+            
+            .login-logo {
+                font-size: 28px;
+            }
+            
+            .content-setup-title {
+                font-size: 20px;
+            }
+            
+            .content-setup-buttons {
+                flex-direction: column;
+            }
+            
+            .preferences-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Web-specific styles */
+        @media (min-width: 769px) {
+            .header {
+                padding: 15px 30px;
+            }
+            
+            .video-feed {
+                padding: 20px;
+                gap: 25px;
+            }
+            
+            .bottom-nav {
+                display: none; /* Hide bottom nav on web */
+            }
+            
+            .app-container {
+                padding-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-logo">
+            <i class="fas fa-play-circle login-logo-icon"></i>
+            Edirear
+        </div>
+        <h1 class="login-title">Welcome to Edirear</h1>
+        <p class="login-subtitle">Sign in with your Google account to access personalized video recommendations based on your YouTube preferences</p>
+        <button class="google-signin-btn" id="googleSignIn">
+            <i class="fab fa-google"></i>
+            Sign in with Google
+        </button>
+        <button class="google-signin-btn" id="continueWithoutSignIn" style="background-color: #333; color: white; margin-top: 15px;">
+            Continue Without Signing In
+        </button>
+        <div class="user-profile" id="userProfile" style="display: none;">
+            <img id="userAvatar" class="user-avatar" src="" alt="User Avatar">
+            <div id="userName" class="user-name"></div>
+            <button class="sign-out-btn" id="signOutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Content Setup Screen -->
+    <div class="content-setup-screen" id="contentSetupScreen">
+        <div class="content-setup-container">
+            <div class="login-logo">
+                <i class="fas fa-play-circle login-logo-icon"></i>
+                Edirear
+            </div>
+            <h2 class="content-setup-title">Personalize Your Feed</h2>
+            <p class="content-setup-subtitle">Add topics, channels, or keywords you're interested in to get personalized video recommendations</p>
+            
+            <div class="content-input-group">
+                <input type="text" class="content-input" id="contentInput" placeholder="Enter topics, channels, or keywords (e.g., Ronaldo, Osman Bey, @channelname)">
+                <button class="content-add-btn" id="addContentBtn">Add</button>
+            </div>
+            
+            <div class="content-tags" id="contentTags">
+                <!-- Content tags will be added here -->
+            </div>
+            
+            <div class="content-setup-buttons">
+                <button class="setup-skip-btn" id="skipSetupBtn">Skip for Now</button>
+                <button class="setup-done-btn" id="doneSetupBtn">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (Hidden until login) -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Header -->
+        <div class="header">
+            <div class="menu-icon">
+                <i class="fas fa-bars"></i>
+            </div>
+            <div class="logo">
+                <i class="fas fa-play-circle logo-icon"></i>
+                Edirear
+            </div>
+            <div class="header-right">
+                <button class="google-signin-header" id="googleSignInHeader" style="display: none;">
+                    <i class="fab fa-google"></i>
+                    <span>Sign In</span>
+                </button>
+                <div class="upload-icon" id="uploadIcon" style="display: none;">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <div class="preferences-icon" id="preferencesIcon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <div class="search-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Feed -->
+        <div class="video-feed" id="videoFeed">
+            <!-- Videos will be loaded here by JavaScript -->
+        </div>
+
+        <!-- Preferences Button -->
+        <div class="preferences-button" id="preferencesButton">
+            <i class="fas fa-heart"></i>
+        </div>
+
+        <!-- Video Player Modal -->
+        <div class="video-modal" id="videoModal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <div class="video-container">
+                    <div id="adContainer"></div>
+                    <div id="videoPlayer"></div>
+                </div>
+                
+                <!-- Banner Ad -->
+                <div id="bannerAd">
+                    <script type="text/javascript">
+                        atOptions = {
+                            'key' : '9b6116ac6c2f5556b096ef64eb6e63c0',
+                            'format' : 'iframe',
+                            'height' : 250,
+                            'width' : 300,
+                            'params' : {}
+                        };
+                    </script>
+                    <script type="text/javascript" src="//www.highperformanceformat.com/9b6116ac6c2f5556b096ef64eb6e63c0/invoke.js"></script>
+                </div>
+                
+                <div class="video-info-modal">
+                    <h3 id="videoTitle"></h3>
+                    <div class="video-stats">
+                        <span id="videoViews"></span>
+                        <span id="videoLikes"></span>
+                        <span id="videoComments"></span>
+                    </div>
+                </div>
+                
+                <!-- More Videos Section -->
+                <div class="suggestions">
+                    <h4>More Videos</h4>
+                    <div class="suggested-videos-container" id="suggestedVideos">
+                        <!-- Suggested videos will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Modal -->
+        <div class="upload-modal" id="uploadModal">
+            <div class="upload-content">
+                <span class="close-modal" id="closeUploadModal">&times;</span>
+                <h2 class="upload-title">Upload Video to YouTube</h2>
+                <form class="upload-form" id="uploadForm">
+                    <div class="form-group">
+                        <label for="videoTitleInput">Video Title</label>
+                        <input type="text" id="videoTitleInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="videoDescription">Description</label>
+                        <textarea id="videoDescription" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="videoPrivacy">Privacy Status</label>
+                        <select id="videoPrivacy" required>
+                            <option value="private">Private</option>
+                            <option value="public">Public</option>
+                            <option value="unlisted">Unlisted</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="videoCategory">Category</label>
+                        <select id="videoCategory" required>
+                            <option value="">Select a category</option>
+                            <option value="1">Film & Animation</option>
+                            <option value="2">Autos & Vehicles</option>
+                            <option value="10">Music</option>
+                            <option value="15">Pets & Animals</option>
+                            <option value="17">Sports</option>
+                            <option value="20">Gaming</option>
+                            <option value="22">People & Blogs</option>
+                            <option value="23">Comedy</option>
+                            <option value="24">Entertainment</option>
+                            <option value="25">News & Politics</option>
+                            <option value="26">Howto & Style</option>
+                            <option value="27">Education</option>
+                            <option value="28">Science & Technology</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="videoTags">Tags (comma separated)</label>
+                        <input type="text" id="videoTags">
+                    </div>
+                    <div class="form-group">
+                        <label for="videoThumbnail">Thumbnail (Optional)</label>
+                        <input type="file" id="videoThumbnail" accept="image/*">
+                        <img id="thumbnailPreview" class="thumbnail-preview" src="" alt="Thumbnail Preview">
+                    </div>
+                    <div class="form-group">
+                        <label for="videoFile">Video File</label>
+                        <input type="file" id="videoFile" accept="video/*" required>
+                    </div>
+                    <div class="upload-buttons">
+                        <button type="button" class="cancel-btn" id="cancelUpload">Cancel</button>
+                        <button type="submit" class="upload-btn">Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Preferences Modal -->
+        <div class="preferences-modal" id="preferencesModal">
+            <div class="preferences-content">
+                <span class="close-modal" id="closePreferencesModal">&times;</span>
+                <h2 class="preferences-title">Update Your Preferences</h2>
+                <p class="preferences-subtitle">Add or remove topics, channels, or keywords to update your personalized video recommendations</p>
+                
+                <div class="content-input-group">
+                    <input type="text" class="content-input" id="preferencesInput" placeholder="Enter topics, channels, or keywords (e.g., Ronaldo, Osman Bey, @channelname)">
+                    <button class="content-add-btn" id="addPreferencesBtn">Add</button>
+                </div>
+                
+                <div class="content-tags" id="preferencesTags">
+                    <!-- Content tags will be added here -->
+                </div>
+                
+                <div class="preferences-buttons">
+                    <button class="preferences-cancel-btn" id="cancelPreferencesBtn">Cancel</button>
+                    <button class="preferences-save-btn" id="savePreferencesBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation (Mobile Only) -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" data-page="shorts">
+                <i class="fas fa-play-circle"></i>
+                <span>Shorts</span>
+            </div>
+            <div class="nav-item" data-page="search">
+                <i class="fas fa-search"></i>
+                <span>Search</span>
+            </div>
+            <div class="nav-item" data-page="following">
+                <i class="fas fa-user-friends"></i>
+                <span>Following</span>
+            </div>
+            <div class="nav-item" data-page="you">
+                <i class="fas fa-user"></i>
+                <span>You</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google API Libraries -->
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCR-RUqSbUERmWICk5o9WpeLDujHRzC_gE",
+            authDomain: "edirear-248fe.firebaseapp.com",
+            projectId: "edirear-248fe",
+            storageBucket: "edirear-248fe.firebasestorage.app",
+            messagingSenderId: "258995479060",
+            appId: "1:258995479060:web:b97e587ad950ade0cfbd01",
+            measurementId: "G-SY5D8DHGPC"
+        };
+
+        // Initialize Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const messaging = firebase.messaging();
+
+        // VAPID Key
+        const VAPID_KEY = "BMg-Qm7rd6vgPLkQ67De65LGetIpMbBzPe-AOUUIj0LDovMB2X7ApEf3RcLTSjr0nHX1gcySxNz4S-SIzzRpgL0";
+
+        // YouTube API Keys for Load More functionality
+        const API_KEYS = [
+            'AIzaSyB4Kdd9AF-L2EHkf05w3m3gL6yHh8ke4gc',
+            'AIzaSyBpSSgagHJ65QMbJIR_bJNcQ6SH7nEbJC0',
+            'AIzaSyCkvg9B5X0lep558_oSxqfL4O6yucwNjds'
+        ];
+        
+        // Google OAuth Client ID
+        const CLIENT_ID = '380562358749-9471d84upf426c52eojch694lbhq8tp0.apps.googleusercontent.com';
+        
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const contentSetupScreen = document.getElementById('contentSetupScreen');
+        const appContainer = document.getElementById('appContainer');
+        const googleSignInBtn = document.getElementById('googleSignIn');
+        const continueWithoutSignInBtn = document.getElementById('continueWithoutSignIn');
+        const googleSignInHeader = document.getElementById('googleSignInHeader');
+        const userProfile = document.getElementById('userProfile');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const signOutBtn = document.getElementById('signOutBtn');
+        const contentInput = document.getElementById('contentInput');
+        const addContentBtn = document.getElementById('addContentBtn');
+        const contentTags = document.getElementById('contentTags');
+        const skipSetupBtn = document.getElementById('skipSetupBtn');
+        const doneSetupBtn = document.getElementById('doneSetupBtn');
+        const videoFeed = document.getElementById('videoFeed');
+        const videoModal = document.getElementById('videoModal');
+        const closeModal = document.querySelector('.close-modal');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const adContainer = document.getElementById('adContainer');
+        const bannerAd = document.getElementById('bannerAd');
+        const videoTitle = document.getElementById('videoTitle');
+        const videoViews = document.getElementById('videoViews');
+        const videoLikes = document.getElementById('videoLikes');
+        const videoComments = document.getElementById('videoComments');
+        const suggestedVideos = document.getElementById('suggestedVideos');
+        const menuIcon = document.querySelector('.menu-icon');
+        const searchIcon = document.querySelector('.search-icon');
+        const preferencesIcon = document.getElementById('preferencesIcon');
+        const navItems = document.querySelectorAll('.nav-item');
+        const uploadIcon = document.getElementById('uploadIcon');
+        const uploadModal = document.getElementById('uploadModal');
+        const closeUploadModal = document.getElementById('closeUploadModal');
+        const cancelUpload = document.getElementById('cancelUpload');
+        const uploadForm = document.getElementById('uploadForm');
+        const videoThumbnail = document.getElementById('videoThumbnail');
+        const thumbnailPreview = document.getElementById('thumbnailPreview');
+        const preferencesButton = document.getElementById('preferencesButton');
+        const preferencesModal = document.getElementById('preferencesModal');
+        const closePreferencesModal = document.getElementById('closePreferencesModal');
+        const preferencesInput = document.getElementById('preferencesInput');
+        const addPreferencesBtn = document.getElementById('addPreferencesBtn');
+        const preferencesTags = document.getElementById('preferencesTags');
+        const cancelPreferencesBtn = document.getElementById('cancelPreferencesBtn');
+        const savePreferencesBtn = document.getElementById('savePreferencesBtn');
+        const notificationContainer = document.getElementById('notificationContainer');
+        
+        // Current video data
+        let currentVideo = null;
+        let userVideos = [];
+        let googleUser = null;
+        let googleToken = null;
+        let isSignedIn = false;
+        let userInterests = [];
+        
+        // Load More functionality variables
+        let currentApiKeyIndex = 0;
+        let nextPageToken = null;
+        let isLoadingMore = false;
+        let currentSearchQuery = '';
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already signed in
+            checkAuthStatus();
+            setupEventListeners();
+            
+            // Initialize Firebase Messaging
+            initFirebaseMessaging();
+        });
+        
+        // Initialize Firebase Messaging for notifications
+        function initFirebaseMessaging() {
+            // Request permission for notifications
+            Notification.requestPermission().then((permission) => {
+                if (permission === 'granted') {
+                    console.log('Notification permission granted.');
+                    
+                    // Get FCM token
+                    messaging.getToken({ vapidKey: VAPID_KEY }).then((currentToken) => {
+                        if (currentToken) {
+                            console.log('FCM token:', currentToken);
+                            // You can send this token to your server to send notifications
+                            localStorage.setItem('fcm_token', currentToken);
+                        } else {
+                            console.log('No registration token available. Request permission to generate one.');
+                        }
+                    }).catch((err) => {
+                        console.log('An error occurred while retrieving token. ', err);
+                    });
+                } else {
+                    console.log('Unable to get permission to notify.');
+                }
+            });
+            
+            // Handle incoming messages
+            messaging.onMessage((payload) => {
+                console.log('Message received. ', payload);
+                showNotification(payload.notification.title, payload.notification.body);
+            });
+        }
+        
+        // Show notification function
+        function showNotification(title, message, duration = 5000) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div class="notification-icon">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <button class="notification-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            notificationContainer.appendChild(notification);
+            
+            // Auto remove after duration
+            const timeout = setTimeout(() => {
+                closeNotification(notification);
+            }, duration);
+            
+            // Close on button click
+            const closeBtn = notification.querySelector('.notification-close');
+            closeBtn.addEventListener('click', () => {
+                clearTimeout(timeout);
+                closeNotification(notification);
+            });
+        }
+        
+        // Close notification with animation
+        function closeNotification(notification) {
+            notification.classList.add('hiding');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }
+        
+        // Show welcome notification when app is opened
+        function showWelcomeNotification() {
+            // Check if we've already shown the welcome notification in this session
+            if (!sessionStorage.getItem('welcomeShown')) {
+                setTimeout(() => {
+                    showNotification('Welcome to Edirear', 'Enjoy the media');
+                    sessionStorage.setItem('welcomeShown', 'true');
+                }, 1000);
+            }
+        }
+        
+        // Check if user is already authenticated
+        function checkAuthStatus() {
+            const savedUser = localStorage.getItem('edirear_user');
+            const savedToken = localStorage.getItem('edirear_token');
+            const savedInterests = localStorage.getItem('edirear_interests');
+            
+            if (savedInterests) {
+                userInterests = JSON.parse(savedInterests);
+            }
+            
+            if (savedUser && savedToken) {
+                googleUser = JSON.parse(savedUser);
+                googleToken = savedToken;
+                isSignedIn = true;
+                
+                // If user already has interests, show app directly
+                if (userInterests && userInterests.length > 0) {
+                    showApp();
+                } else {
+                    showContentSetup();
+                }
+            } else {
+                // User is not signed in, show the login screen
+                loginScreen.style.display = 'flex';
+            }
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Google Sign-In button
+            googleSignInBtn.addEventListener('click', handleGoogleSignIn);
+            
+            // Continue without sign in button
+            continueWithoutSignInBtn.addEventListener('click', function() {
+                isSignedIn = false;
+                showContentSetup();
+            });
+            
+            // Header Google Sign-In button
+            googleSignInHeader.addEventListener('click', handleGoogleSignIn);
+            
+            // Sign out button
+            signOutBtn.addEventListener('click', handleSignOut);
+            
+            // Content setup
+            addContentBtn.addEventListener('click', addContentTag);
+            contentInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addContentTag();
+                }
+            });
+            skipSetupBtn.addEventListener('click', function() {
+                userInterests = [];
+                localStorage.setItem('edirear_interests', JSON.stringify(userInterests));
+                showApp();
+            });
+            doneSetupBtn.addEventListener('click', function() {
+                localStorage.setItem('edirear_interests', JSON.stringify(userInterests));
+                showApp();
+            });
+            
+            // Close modal when clicking X
+            closeModal.addEventListener('click', function() {
+                videoModal.style.display = 'none';
+                // Stop any playing video
+                if (videoPlayer.querySelector('iframe')) {
+                    videoPlayer.innerHTML = '';
+                }
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === videoModal) {
+                    videoModal.style.display = 'none';
+                    // Stop any playing video
+                    if (videoPlayer.querySelector('iframe')) {
+                        videoPlayer.innerHTML = '';
+                    }
+                }
+            });
+            
+            // Menu icon click
+            menuIcon.addEventListener('click', function() {
+                window.location.href = 'https://edirear.github.io/menu';
+            });
+            
+            // Search icon click
+            searchIcon.addEventListener('click', function() {
+                window.location.href = 'https://edirear.github.io/search';
+            });
+            
+            // Preferences icon click
+            preferencesIcon.addEventListener('click', function() {
+                openPreferencesModal();
+            });
+            
+            // Preferences button click
+            preferencesButton.addEventListener('click', function() {
+                openPreferencesModal();
+            });
+            
+            // Close preferences modal
+            closePreferencesModal.addEventListener('click', function() {
+                preferencesModal.style.display = 'none';
+            });
+            
+            // Cancel preferences button
+            cancelPreferencesBtn.addEventListener('click', function() {
+                preferencesModal.style.display = 'none';
+            });
+            
+            // Save preferences button
+            savePreferencesBtn.addEventListener('click', function() {
+                savePreferences();
+            });
+            
+            // Add preferences tag
+            addPreferencesBtn.addEventListener('click', addPreferencesTag);
+            preferencesInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addPreferencesTag();
+                }
+            });
+            
+            // Upload icon click
+            uploadIcon.addEventListener('click', function() {
+                uploadModal.style.display = 'block';
+            });
+            
+            // Close upload modal
+            closeUploadModal.addEventListener('click', function() {
+                uploadModal.style.display = 'none';
+            });
+            
+            // Cancel upload
+            cancelUpload.addEventListener('click', function() {
+                uploadModal.style.display = 'none';
+            });
+            
+            // Upload form submission
+            uploadForm.addEventListener('submit', handleVideoUpload);
+            
+            // Thumbnail preview
+            videoThumbnail.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        thumbnailPreview.src = e.target.result;
+                        thumbnailPreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    thumbnailPreview.style.display = 'none';
+                }
+            });
+            
+            // Bottom navigation clicks
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    navigateToPage(page);
+                    
+                    // Update active state
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+        
+        // Add content tag
+        function addContentTag() {
+            const content = contentInput.value.trim();
+            if (content && !userInterests.includes(content)) {
+                userInterests.push(content);
+                renderContentTags();
+                contentInput.value = '';
+            }
+        }
+        
+        // Remove content tag
+        function removeContentTag(index) {
+            userInterests.splice(index, 1);
+            renderContentTags();
+        }
+        
+        // Render content tags
+        function renderContentTags() {
+            contentTags.innerHTML = '';
+            userInterests.forEach((interest, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'content-tag';
+                tag.innerHTML = `
+                    <span>${interest}</span>
+                    <button class="remove-tag" data-index="${index}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                contentTags.appendChild(tag);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-tag').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeContentTag(index);
+                });
+            });
+        }
+        
+        // Add preferences tag
+        function addPreferencesTag() {
+            const content = preferencesInput.value.trim();
+            if (content && !userInterests.includes(content)) {
+                userInterests.push(content);
+                renderPreferencesTags();
+                preferencesInput.value = '';
+            }
+        }
+        
+        // Remove preferences tag
+        function removePreferencesTag(index) {
+            userInterests.splice(index, 1);
+            renderPreferencesTags();
+        }
+        
+        // Render preferences tags
+        function renderPreferencesTags() {
+            preferencesTags.innerHTML = '';
+            userInterests.forEach((interest, index) => {
+                const tag = document.createElement('div');
+                tag.className = 'content-tag';
+                tag.innerHTML = `
+                    <span>${interest}</span>
+                    <button class="remove-tag" data-index="${index}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                preferencesTags.appendChild(tag);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('#preferencesTags .remove-tag').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removePreferencesTag(index);
+                });
+            });
+        }
+        
+        // Show content setup screen
+        function showContentSetup() {
+            loginScreen.style.display = 'none';
+            contentSetupScreen.style.display = 'flex';
+            renderContentTags();
+        }
+        
+        // Open preferences modal
+        function openPreferencesModal() {
+            renderPreferencesTags();
+            preferencesModal.style.display = 'block';
+        }
+        
+        // Save preferences
+        function savePreferences() {
+            localStorage.setItem('edirear_interests', JSON.stringify(userInterests));
+            preferencesModal.style.display = 'none';
+            
+            // Reload videos with updated preferences
+            loadPersonalizedVideos();
+            
+            // Show success message
+            showNotification('Preferences Updated', 'Your preferences have been updated successfully!');
+        }
+        
+        // Handle Google Sign-In
+        function handleGoogleSignIn() {
+            // Initialize Google OAuth2 client
+            const client = google.accounts.oauth2.initTokenClient({
+                client_id: CLIENT_ID,
+                scope: 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload',
+                callback: (tokenResponse) => {
+                    googleToken = tokenResponse.access_token;
+                    
+                    // Get user info
+                    fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                        headers: {
+                            'Authorization': `Bearer ${googleToken}`
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(userInfo => {
+                        googleUser = userInfo;
+                        isSignedIn = true;
+                        
+                        // Save to localStorage
+                        localStorage.setItem('edirear_user', JSON.stringify(googleUser));
+                        localStorage.setItem('edirear_token', googleToken);
+                        
+                        // Show content setup screen
+                        showContentSetup();
+                    })
+                    .catch(error => {
+                        console.error('Error fetching user info:', error);
+                        showNotification('Sign In Failed', 'Failed to sign in. Please try again.');
+                    });
+                }
+            });
+            
+            // Request access token
+            client.requestAccessToken();
+        }
+        
+        // Handle sign out
+        function handleSignOut() {
+            // Revoke Google token
+            if (googleToken) {
+                google.accounts.oauth2.revoke(googleToken, () => {
+                    console.log('Access token revoked');
+                });
+            }
+            
+            // Clear local storage
+            localStorage.removeItem('edirear_user');
+            localStorage.removeItem('edirear_token');
+            
+            // Reset variables
+            googleUser = null;
+            googleToken = null;
+            isSignedIn = false;
+            
+            // Show login screen
+            loginScreen.style.display = 'flex';
+            appContainer.style.display = 'none';
+            contentSetupScreen.style.display = 'none';
+        }
+        
+        // Show the main app after successful login or without login
+        function showApp() {
+            // Hide login and setup screens, show app
+            loginScreen.style.display = 'none';
+            contentSetupScreen.style.display = 'none';
+            appContainer.style.display = 'block';
+            
+            // Update UI based on sign-in status
+            if (isSignedIn && googleUser) {
+                // User is signed in
+                userAvatar.src = googleUser.picture;
+                userName.textContent = googleUser.name;
+                userProfile.style.display = 'flex';
+                googleSignInHeader.style.display = 'none';
+                uploadIcon.style.display = 'block';
+            } else {
+                // User is not signed in
+                userProfile.style.display = 'none';
+                googleSignInHeader.style.display = 'flex';
+                uploadIcon.style.display = 'none';
+            }
+            
+            // Show welcome notification
+            showWelcomeNotification();
+            
+            // Load videos based on user interests
+            loadPersonalizedVideos();
+        }
+        
+        // Load personalized videos based on user interests
+        async function loadPersonalizedVideos() {
+            try {
+                // Reset load more variables
+                currentApiKeyIndex = 0;
+                nextPageToken = null;
+                isLoadingMore = false;
+                
+                // Show loading state
+                videoFeed.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <div>Loading personalized videos based on your interests...</div>
+                    </div>
+                `;
+                
+                // If user has interests, search for videos based on them
+                if (userInterests && userInterests.length > 0) {
+                    // Use the first interest as the search query for initial load
+                    currentSearchQuery = userInterests[0];
+                    
+                    // Search for videos based on user interests
+                    const searchResponse = await fetch(
+                        `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(currentSearchQuery)}&type=video&maxResults=20&key=${API_KEYS[currentApiKeyIndex]}`
+                    );
+                    
+                    if (!searchResponse.ok) {
+                        throw new Error(`YouTube API error: ${searchResponse.status}`);
+                    }
+                    
+                    const searchData = await searchResponse.json();
+                    
+                    // Extract video IDs from search results
+                    const videoIds = searchData.items.map(item => item.id.videoId);
+                    nextPageToken = searchData.nextPageToken || null;
+                    
+                    if (videoIds.length > 0) {
+                        // Fetch video details
+                        const videosResponse = await fetch(
+                            `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoIds.join(',')}&key=${API_KEYS[currentApiKeyIndex]}`
+                        );
+                        
+                        if (videosResponse.ok) {
+                            const videosData = await videosResponse.json();
+                            
+                            // Filter out shorts (videos less than 60 seconds)
+                            const regularVideos = videosData.items.filter(video => {
+                                const duration = parseDuration(video.contentDetails.duration);
+                                return duration >= 60; // Only show videos longer than 60 seconds
+                            });
+                            
+                            userVideos = regularVideos;
+                            
+                            // Display videos
+                            displayVideos(userVideos);
+                            return;
+                        }
+                    }
+                }
+                
+                // Fall back to trending videos if personalized content isn't available
+                await loadTrendingVideos();
+                
+            } catch (error) {
+                console.error('Error loading personalized videos:', error);
+                
+                // Fall back to trending videos
+                await loadTrendingVideos();
+            }
+        }
+        
+        // Load more videos when Load More button is clicked
+        async function loadMoreVideos() {
+            if (isLoadingMore) return;
+            
+            isLoadingMore = true;
+            
+            try {
+                // Show loading state on the button
+                const loadMoreBtn = document.getElementById('loadMoreBtn');
+                loadMoreBtn.disabled = true;
+                loadMoreBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+                
+                // Check if we need to switch to the next API key
+                if (!nextPageToken && currentApiKeyIndex < API_KEYS.length - 1) {
+                    currentApiKeyIndex++;
+                    nextPageToken = null; // Reset for new API key
+                }
+                
+                // If we have a next page token, use it for pagination
+                let searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(currentSearchQuery)}&type=video&maxResults=20&key=${API_KEYS[currentApiKeyIndex]}`;
+                
+                if (nextPageToken) {
+                    searchUrl += `&pageToken=${nextPageToken}`;
+                }
+                
+                const searchResponse = await fetch(searchUrl);
+                
+                if (!searchResponse.ok) {
+                    throw new Error(`YouTube API error: ${searchResponse.status}`);
+                }
+                
+                const searchData = await searchResponse.json();
+                
+                // Extract video IDs from search results
+                const videoIds = searchData.items.map(item => item.id.videoId);
+                nextPageToken = searchData.nextPageToken || null;
+                
+                if (videoIds.length > 0) {
+                    // Fetch video details
+                    const videosResponse = await fetch(
+                        `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoIds.join(',')}&key=${API_KEYS[currentApiKeyIndex]}`
+                    );
+                    
+                    if (videosResponse.ok) {
+                        const videosData = await videosResponse.json();
+                        
+                        // Filter out shorts (videos less than 60 seconds)
+                        const regularVideos = videosData.items.filter(video => {
+                            const duration = parseDuration(video.contentDetails.duration);
+                            return duration >= 60; // Only show videos longer than 60 seconds
+                        });
+                        
+                        // Add new videos to existing ones
+                        userVideos = [...userVideos, ...regularVideos];
+                        
+                        // Display videos with Load More button
+                        displayVideos(userVideos);
+                    }
+                } else {
+                    // No more videos available
+                    showNotification('No More Videos', 'No more videos available for this topic.');
+                    loadMoreBtn.style.display = 'none';
+                }
+                
+            } catch (error) {
+                console.error('Error loading more videos:', error);
+                showNotification('Load Failed', 'Failed to load more videos. Please try again.');
+            } finally {
+                isLoadingMore = false;
+            }
+        }
+        
+        // Load trending videos as fallback
+        async function loadTrendingVideos() {
+            try {
+                const response = await fetch(
+                    `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&chart=mostPopular&regionCode=US&maxResults=50&key=${API_KEYS[0]}`
+                );
+                
+                if (!response.ok) {
+                    throw new Error(`YouTube API error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.items || data.items.length === 0) {
+                    throw new Error('No videos found');
+                }
+                
+                // Filter out shorts (videos less than 60 seconds)
+                const regularVideos = data.items.filter(video => {
+                    const duration = parseDuration(video.contentDetails.duration);
+                    return duration >= 60; // Only show videos longer than 60 seconds
+                });
+                
+                userVideos = regularVideos;
+                
+                // Display videos
+                displayVideos(regularVideos);
+                
+            } catch (error) {
+                console.error('Error loading trending videos:', error);
+                videoFeed.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 15px;"></i>
+                        <h3>Failed to load videos</h3>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 15px; font-size: 14px; opacity: 0.7;">
+                            Please check your connection and try again later.
+                        </p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Handle video upload
+        async function handleVideoUpload(e) {
+            e.preventDefault();
+            
+            if (!isSignedIn) {
+                showNotification('Sign In Required', 'Please sign in with Google to upload videos.');
+                return;
+            }
+            
+            const title = document.getElementById('videoTitleInput').value;
+            const description = document.getElementById('videoDescription').value;
+            const privacyStatus = document.getElementById('videoPrivacy').value;
+            const category = document.getElementById('videoCategory').value;
+            const tags = document.getElementById('videoTags').value;
+            const thumbnailFile = document.getElementById('videoThumbnail').files[0];
+            const videoFile = document.getElementById('videoFile').files[0];
+            
+            if (!videoFile) {
+                showNotification('Upload Error', 'Please select a video file to upload.');
+                return;
+            }
+            
+            try {
+                // Show loading state
+                const uploadBtn = uploadForm.querySelector('.upload-btn');
+                uploadBtn.textContent = 'Uploading...';
+                uploadBtn.disabled = true;
+                
+                // Prepare metadata
+                const metadata = {
+                    snippet: {
+                        title: title,
+                        description: description,
+                        tags: tags.split(',').map(tag => tag.trim()),
+                        categoryId: category
+                    },
+                    status: {
+                        privacyStatus: privacyStatus
+                    }
+                };
+                
+                // Create FormData for the upload
+                const formData = new FormData();
+                formData.append('metadata', new Blob([JSON.stringify(metadata)], {type: 'application/json'}));
+                formData.append('file', videoFile);
+                
+                // Upload to YouTube
+                const response = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?part=snippet,status', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${googleToken}`
+                    },
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Upload failed: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                // If thumbnail was provided, upload it
+                if (thumbnailFile && result.id) {
+                    await uploadThumbnail(result.id, thumbnailFile);
+                }
+                
+                // Reset form and close modal
+                uploadForm.reset();
+                thumbnailPreview.style.display = 'none';
+                uploadModal.style.display = 'none';
+                
+                // Show success message
+                showNotification('Upload Successful', 'Video uploaded successfully! It may take a few minutes to process.');
+                
+                // Refresh the video list
+                loadPersonalizedVideos();
+                
+            } catch (error) {
+                console.error('Error uploading video:', error);
+                showNotification('Upload Failed', 'Failed to upload video. Please try again.');
+            } finally {
+                // Reset button state
+                const uploadBtn = uploadForm.querySelector('.upload-btn');
+                uploadBtn.textContent = 'Upload';
+                uploadBtn.disabled = false;
+            }
+        }
+        
+        // Upload thumbnail for a video
+        async function uploadThumbnail(videoId, thumbnailFile) {
+            const formData = new FormData();
+            formData.append('file', thumbnailFile);
+            
+            const response = await fetch(
+                `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${videoId}`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${googleToken}`
+                    },
+                    body: formData
+                }
+            );
+            
+            if (!response.ok) {
+                console.error('Failed to upload thumbnail:', response.status);
+            }
+            
+            return response.ok;
+        }
+        
+        // Navigate to different pages
+        function navigateToPage(page) {
+            switch(page) {
+                case 'home':
+                    window.location.href = 'https://edirear.github.io/home';
+                    break;
+                case 'shorts':
+                    window.location.href = 'https://edirear.github.io/shorts';
+                    break;
+                case 'search':
+                    window.location.href = 'https://edirear.github.io/search';
+                    break;
+                case 'following':
+                    window.location.href = 'https://edirear.github.io/following1';
+                    break;
+                case 'you':
+                    window.location.href = 'https://edirear.github.io/you';
+                    break;
+            }
+        }
+        
+        // Parse YouTube duration format (PT1H2M3S) to seconds
+        function parseDuration(duration) {
+            const match = duration.match(/PT(\d+H)?(\d+M)?(\d+S)?/);
+            const hours = (match[1] || '0H').replace('H', '');
+            const minutes = (match[2] || '0M').replace('M', '');
+            const seconds = (match[3] || '0S').replace('S', '');
+            return parseInt(hours) * 3600 + parseInt(minutes) * 60 + parseInt(seconds);
+        }
+        
+        // Format duration from seconds to HH:MM:SS or MM:SS
+        function formatDuration(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            if (hours > 0) {
+                return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            } else {
+                return `${minutes}:${secs.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // Display videos in the feed (YouTube-style layout)
+        function displayVideos(videos) {
+            videoFeed.innerHTML = '';
+            
+            if (videos.length === 0) {
+                videoFeed.innerHTML = '<div class="error-message">No videos found</div>';
+                return;
+            }
+            
+            videos.forEach(video => {
+                const videoItem = document.createElement('div');
+                videoItem.className = 'video-item';
+                videoItem.setAttribute('data-video-id', video.id);
+                
+                // Use higher quality thumbnail if available
+                const thumbnailUrl = video.snippet.thumbnails.high?.url || 
+                                   video.snippet.thumbnails.medium?.url || 
+                                   video.snippet.thumbnails.default.url;
+                const title = video.snippet.title;
+                const channel = video.snippet.channelTitle;
+                const views = formatNumber(video.statistics.viewCount);
+                const publishedAt = formatTimeAgo(video.snippet.publishedAt);
+                const duration = formatDuration(parseDuration(video.contentDetails.duration));
+                
+                videoItem.innerHTML = `
+                    <div class="video-thumbnail-container">
+                        <img src="${thumbnailUrl}" alt="${title}" class="video-thumbnail">
+                        <div class="video-duration">${duration}</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">${title}</div>
+                        <div class="video-channel">${channel}</div>
+                        <div class="video-metadata">
+                            <span>${views} views</span>
+                            <span>•</span>
+                            <span>${publishedAt}</span>
+                        </div>
+                    </div>
+                `;
+                
+                videoItem.addEventListener('click', function() {
+                    openVideoModal(video);
+                });
+                
+                videoFeed.appendChild(videoItem);
+            });
+            
+            // Add Load More button if we have more videos to load
+            if (nextPageToken || currentApiKeyIndex < API_KEYS.length - 1) {
+                const loadMoreContainer = document.createElement('div');
+                loadMoreContainer.className = 'load-more-container';
+                loadMoreContainer.innerHTML = `
+                    <button class="load-more-btn" id="loadMoreBtn">
+                        <i class="fas fa-plus"></i> Load More Videos
+                    </button>
+                `;
+                videoFeed.appendChild(loadMoreContainer);
+                
+                // Add event listener to Load More button
+                document.getElementById('loadMoreBtn').addEventListener('click', loadMoreVideos);
+            }
+        }
+        
+        // Open video modal and play video
+        function openVideoModal(video) {
+            currentVideo = video;
+            
+            // Show modal
+            videoModal.style.display = 'block';
+            
+            // Set video info
+            videoTitle.textContent = video.snippet.title;
+            videoViews.textContent = `${formatNumber(video.statistics.viewCount)} views`;
+            videoLikes.textContent = `${formatNumber(video.statistics.likeCount)} likes`;
+            videoComments.textContent = `${formatNumber(video.statistics.commentCount)} comments`;
+            
+            // Load suggested videos
+            loadSuggestedVideos();
+            
+            // Play video ad first, then the actual video
+            playVideoAd().then(() => {
+                playActualVideo(video.id);
+            });
+        }
+        
+        // Play video ad
+        function playVideoAd() {
+            return new Promise((resolve) => {
+                // Video ad code
+                const videoAdCode = `
+                    <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#000;">
+                        <h3 style="margin-bottom:10px;">Advertisement</h3>
+                        <p style="margin-bottom:5px;">Video ad playing...</p>
+                        <p style="margin-bottom:15px;">Your video will play in 5 seconds</p>
+                        <div style="width:80%; height:4px; background:#333; border-radius:2px; overflow:hidden;">
+                            <div id="progressBar" style="width:0%; height:100%; background:#4CAF50; transition:width 5s linear;"></div>
+                        </div>
+                    </div>
+                `;
+                
+                adContainer.innerHTML = videoAdCode;
+                
+                // Start progress bar
+                setTimeout(() => {
+                    document.getElementById('progressBar').style.width = '100%';
+                }, 100);
+                
+                // Simulate ad playing for 5 seconds
+                setTimeout(() => {
+                    adContainer.innerHTML = '';
+                    resolve();
+                }, 5000);
+            });
+        }
+        
+        // Play actual video
+        function playActualVideo(videoId) {
+            videoPlayer.innerHTML = `
+                <iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+                </iframe>
+            `;
+        }
+        
+        // Load suggested videos
+        function loadSuggestedVideos() {
+            suggestedVideos.innerHTML = '';
+            
+            // Show some of the user videos as suggestions (excluding current video)
+            const suggestions = userVideos
+                .filter(video => video.id !== currentVideo.id)
+                .slice(0, 20); // Increased to 20 videos
+                
+            if (suggestions.length === 0) {
+                suggestedVideos.innerHTML = '<div style="text-align:center; padding:20px; opacity:0.7;">No suggested videos available</div>';
+                return;
+            }
+            
+            suggestions.forEach(video => {
+                const suggestedItem = document.createElement('div');
+                suggestedItem.className = 'suggested-video';
+                suggestedItem.setAttribute('data-video-id', video.id);
+                
+                // Use higher quality thumbnail if available
+                const thumbnailUrl = video.snippet.thumbnails.high?.url || 
+                                   video.snippet.thumbnails.medium?.url || 
+                                   video.snippet.thumbnails.default.url;
+                const title = video.snippet.title;
+                const channel = video.snippet.channelTitle;
+                
+                suggestedItem.innerHTML = `
+                    <div class="suggested-thumbnail-container">
+                        <img src="${thumbnailUrl}" alt="${title}" class="suggested-thumbnail">
+                    </div>
+                    <div class="suggested-info">
+                        <div class="suggested-title">${title}</div>
+                        <div class="suggested-channel">${channel}</div>
+                    </div>
+                `;
+                
+                suggestedItem.addEventListener('click', function() {
+                    // Close current modal and open new one
+                    videoModal.style.display = 'none';
+                    if (videoPlayer.querySelector('iframe')) {
+                        videoPlayer.innerHTML = '';
+                    }
+                    
+                    // Open new video
+                    setTimeout(() => {
+                        openVideoModal(video);
+                    }, 300);
+                });
+                
+                suggestedVideos.appendChild(suggestedItem);
+            });
+        }
+        
+        // Format large numbers (e.g., 1234567 -> 1.2M)
+        function formatNumber(num) {
+            if (!num) return '0';
+            
+            const number = parseInt(num);
+            if (number >= 1000000) {
+                return (number / 1000000).toFixed(1) + 'M';
+            } else if (number >= 1000) {
+                return (number / 1000).toFixed(1) + 'K';
+            }
+            return number.toString();
+        }
+        
+        // Format time ago (e.g., "2 days ago")
+        function formatTimeAgo(publishedAt) {
+            const publishedDate = new Date(publishedAt);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - publishedDate) / 1000);
+            
+            if (diffInSeconds < 60) {
+                return 'Just now';
+            } else if (diffInSeconds < 3600) {
+                const minutes = Math.floor(diffInSeconds / 60);
+                return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+            } else if (diffInSeconds < 86400) {
+                const hours = Math.floor(diffInSeconds / 3600);
+                return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+            } else if (diffInSeconds < 2592000) {
+                const days = Math.floor(diffInSeconds / 86400);
+                return `${days} day${days > 1 ? 's' : ''} ago`;
+            } else if (diffInSeconds < 31536000) {
+                const months = Math.floor(diffInSeconds / 2592000);
+                return `${months} month${months > 1 ? 's' : ''} ago`;
+            } else {
+                const years = Math.floor(diffInSeconds / 31536000);
+                return `${years} year${years > 1 ? 's' : ''} ago`;
+            }
+        }
+    </script>
+</body>
+</html>
